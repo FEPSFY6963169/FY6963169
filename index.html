@@ -79,6 +79,15 @@
     <p>Large Language Models(LLMs) are essentially machines which read a sentence and based on the context generate the most likely word which comes next. How could a single word possibly trip up the whole system?</p>
     <p>These types of words are called glitch tokens (Li et al., 2024). And the problem does not lie in the model itself, but somewhere earlier in the process. In this article you will get to know how models read, why some words break these models and how to find these words.</p>
     </section>
+              <h2 id="what-is-a-token">What is a token?</h2>
+    <p>Before anything else takes place in LLMs, the model has to understand the prompt first. In order to do so, a separate program called a tokeniser cuts the text into small pieces – these are called tokens (Land and Bartolo, 2024).</p>
+    <p>These pieces can be anything – words, common letters which go one after another or anything really… As long as it’s a common combination of characters. Text is split into tokens in order to simplify things - that way a model will be able to read anything, even if it is a not real word (Sennrich, Haddow and Birch, 2016). But if unknown words are usually split into tokens, why does the GPT-3 model suddenly start hallucinating? It turns out that these strange words were never split into tokens to begin with, instead each has its own token allocated to itself (Rumbelow and Watkins, 2023).</p>
+    <p>These words having its own token is not a problem itself, however, it is important to make sure, that the model understands the meaning of these tokens.</p>
+    <p>Each token has its own vector, which a model adjusts during training (Land and Bartolo, 2024; see Figure 1). That way tokens with similar meanings end up lying near each other in a multidimensional space. Important detail: the model is able to adjust particular vector’s position only if it sees this vector in texts. But what happens to a token which the model barely sees during training?</p>
+    <figure>
+      <img src="figure1.png" alt="Figure 1: simplified 3D illustration of token embeddings">
+      <figcaption>Figure 1: A simplified illustration of token embeddings: words with similar meanings lie close together</figcaption>
+    </figure>
     </main>
     
   </body>
