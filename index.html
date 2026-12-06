@@ -111,6 +111,12 @@
       </tbody>
     </table>
     <p>This is not just a funny curiosity. Land and Bartolo (2024) argue that finding such tokens is important for safety of language models, since the model that behaves unpredictably is harder to trust.</p>
+              <h2 id="fixing">Finding and fixing them</h2>
+    <p>First glitch tokens were found by accident while doing other research (Rumbelow and Watkins, 2023). Today, detection is automatic. Land and Bartolo (2024) combined tokeniser analysis, signals in the model's weights and test prompts to spot under-trained tokens across many models. Li et al. (2024) used the fact that glitch tokens cluster together to build GlitchHunter, which cut search time by 80.22% compared with testing every token. Zhang et al. (2024) went further with GlitchProber, which not only finds glitch tokens but also corrects the model's abnormal values to reduce their effect. In their tests, GlitchProber found 64.47% of glitch tokens, compared with 26.52% for GlitchHunter (Figure 3). Even so, no method yet catches them all.</p>
+    <figure>
+      <img src="figure3.png" alt="Figure 3: share of glitch tokens found by GlitchHunter and GlitchProber">
+      <figcaption>Figure 3: Share of glitch tokens found by two detection methods in the same test (data from Zhang et al., 2024)</figcaption>
+    </figure>
     </main>
     
   </body>
