@@ -1,6 +1,49 @@
 <!DOCTYPE html>
 <html>
-  <head> </head>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Mismatches Between Tokenisers and Training Data Break Language Models</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#e8e4dc; --cream:#faf7f2; --accent:#b08d57; --link:#5f7f3c; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0 auto; max-width: 900px; padding: 30px 24px 60px;
+        background: #ffffff; color: var(--ink);
+        font-family: "EB Garamond", Georgia, serif; font-size: 20px; line-height: 1.6;
+      }
+      body > img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+      h1 { font-weight: 500; font-size: 40px; line-height: 1.15; margin: 28px 0 6px; }
+      h2 { font-weight: 500; font-size: 30px; line-height: 1.2; margin: 48px 0 14px; }
+      hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
+      body > p { font-family: "Inter", sans-serif; font-size: 14px; color: var(--muted); }
+      main { max-width: 700px; margin: 0 auto; }
+      p { margin: 0 0 20px; }
+      a { color: var(--link); }
+      .toc { background: var(--cream); border-left: 3px solid var(--accent); padding: 16px 24px; margin: 30px 0 40px; }
+      .toc h2 { font-family: "Inter", sans-serif; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+      .toc ol { margin: 0; padding-left: 22px; }
+      .toc a { color: var(--ink); text-decoration: none; }
+      .toc a:hover { color: var(--link); text-decoration: underline; }
+      figure { margin: 36px 0; }
+      figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; }
+      figcaption, .table-caption { text-align: center; color: var(--muted); font-size: 16px; font-style: italic; margin-top: 10px; }
+      .table-caption { margin: 28px 0 8px; }
+      table { width: 100%; border-collapse: collapse; margin: 0 0 30px; font-family: "Inter", sans-serif; font-size: 15px; }
+      th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+      th { background: var(--cream); font-weight: 500; }
+      .references { border-top: 1px solid var(--line); margin-top: 56px; }
+      .references p { font-size: 16px; line-height: 1.5; padding-left: 2em; text-indent: -2em; margin-bottom: 12px; word-break: break-word; }
+      @media (max-width: 700px) { body { font-size: 18px; } h1 { font-size: 30px; } }
+      .dialogue { list-style: none; padding: 16px 22px; margin: 10px 0 28px; background: var(--cream); border-left: 3px solid var(--accent); font-family: "Inter", sans-serif; font-size: 17px; }
+      .dialogue li { margin: 6px 0; }
+      .dialogue .who { font-weight: 500; color: var(--muted); margin-right: 8px; }
+      table.black { border: 1px solid #000; }
+      table.black th, table.black td { border: 1px solid #000; color: #000; background: #fff; }
+      table.black th { font-weight: 600; }
+    </style>
+  </head>
   <body>
     <img src="WebBanner2026.png" alt="Banner" width="900" height="300">
     <h1> <b>ENG0018 Computer Laboratory 2026/27</b></h1>
