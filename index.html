@@ -97,6 +97,20 @@
       <img src="figure2.png" alt="Figure 2: glitch tokens near the centre of the embedding space">
       <figcaption>Figure 2: Glitch tokens sit near the centre of the embedding space, away from groups of meaningful words (based on Rumbelow and Watkins, 2023; Li et al., 2024)</figcaption>
     </figure>
+              <h2 id="what-happens">What happens when they appear</h2>
+    <p>This problem is not only related to GPT-3. Li et al. (2024) tested seven popular models, including GPT-3.5-turbo, GPT-4 and Llama 2, which use three different tokenisers. Out of 182,517 tokens, they identified 7,895 glitch tokens and grouped the models' strange reactions into five types of symptom (Table 1).</p>
+    <p class="table-caption">Table 1: Types of unexpected behaviour caused by glitch tokens (adapted from Li et al., 2024)</p>
+    <table class="black">
+      <thead><tr><th>Symptom</th><th>What the model does</th></tr></thead>
+      <tbody>
+        <tr><td>Spelling mistake</td><td>Repeats the token with small spelling errors</td></tr>
+        <tr><td>Incapability</td><td>Says it cannot do the task</td></tr>
+        <tr><td>Hallucinatory completion</td><td>Gives an unrelated or made-up answer</td></tr>
+        <tr><td>Question repetition</td><td>Repeats the question or asks for clarification</td></tr>
+        <tr><td>Random character</td><td>Outputs random symbols (for tokens made of symbols)</td></tr>
+      </tbody>
+    </table>
+    <p>This is not just a funny curiosity. Land and Bartolo (2024) argue that finding such tokens is important for safety of language models, since the model that behaves unpredictably is harder to trust.</p>
     </main>
     
   </body>
