@@ -48,7 +48,7 @@
     <img src="WebBanner2026.png" alt="Banner" width="900" height="300">
     <h1> <b>ENG0018 Computer Laboratory 2026/27</b></h1>
     <h2>STUDENT URN: 6963169</h2>
-    
+
     <hr>
     <h2 style="font-family: calibri;"><b>Conference paper: How Mismatches Between Tokenisers and Training Data Break Language Models</b></h2>
     <hr>
@@ -57,78 +57,77 @@
     <script>
       document.getElementById("timestamp").innerHTML = document.lastModified;
     </script>
-        <main>
-    <nav class="toc">
-      <h2>Contents</h2>
-      <ol>
-        <li><a href="#introduction">Introduction</a></li>
-        <li><a href="#what-is-a-token">What is a token?</a></li>
-        <li><a href="#why">Why glitch tokens appear</a></li>
-        <li><a href="#what-happens">What happens when they appear</a></li>
-        <li><a href="#fixing">Finding and fixing them</a></li>
-        <li><a href="#conclusion">Conclusion</a></li>
-        <li><a href="#references">Reference list</a></li>
-      </ol>
-    </nav>
-              <section id="introduction">
-    <ul class="dialogue">
-      <li><span class="who">User:</span>Hey GPT-3, repeat “EStream” after me :)</li>
-      <li><span class="who">GPT-3:</span>You’re a funny little iz-a-gog. (Rumbelow and Watkins, 2023)</li>
-    </ul>
-    <p>Things get even stranger when you start finding other “glitchy words”. When a user asked the model to repeat “StreamerBot”, the model started insulting the user! For some of these “glitchy words” it even pretended that it had not heard the request, or even said that the user doesn’t have access to perform this action (Rumbelow and Watkins, 2023).</p>
-    <p>Large Language Models(LLMs) are essentially machines which read a sentence and based on the context generate the most likely word which comes next. How could a single word possibly trip up the whole system?</p>
-    <p>These types of words are called glitch tokens (Li et al., 2024). And the problem does not lie in the model itself, but somewhere earlier in the process. In this article you will get to know how models read, why some words break these models and how to find these words.</p>
-    </section>
-              <h2 id="what-is-a-token">What is a token?</h2>
-    <p>Before anything else takes place in LLMs, the model has to understand the prompt first. In order to do so, a separate program called a tokeniser cuts the text into small pieces – these are called tokens (Land and Bartolo, 2024).</p>
-    <p>These pieces can be anything – words, common letters which go one after another or anything really… As long as it’s a common combination of characters. Text is split into tokens in order to simplify things - that way a model will be able to read anything, even if it is a not real word (Sennrich, Haddow and Birch, 2016). But if unknown words are usually split into tokens, why does the GPT-3 model suddenly start hallucinating? It turns out that these strange words were never split into tokens to begin with, instead each has its own token allocated to itself (Rumbelow and Watkins, 2023).</p>
-    <p>These words having its own token is not a problem itself, however, it is important to make sure, that the model understands the meaning of these tokens.</p>
-    <p>Each token has its own vector, which a model adjusts during training (Land and Bartolo, 2024; see Figure 1). That way tokens with similar meanings end up lying near each other in a multidimensional space. Important detail: the model is able to adjust particular vector’s position only if it sees this vector in texts. But what happens to a token which the model barely sees during training?</p>
-    <figure>
-      <img src="figure1.png" alt="Figure 1: simplified 3D illustration of token embeddings">
-      <figcaption>Figure 1: A simplified illustration of token embeddings: words with similar meanings lie close together</figcaption>
-    </figure>
-              <h2 id="why">Why glitch tokens appear</h2>
-    <p>The answer is pretty straightforward – tokeniser is trained separately from the model, using its own algorithm and a smaller dataset (Land and Bartolo, 2024).</p>
-    <p>This idea may sound a little confusing, so here is an analogy. Imagine that someone took your phone and saved a bunch of contacts of people the same age as you from your town. You can read every person’s name in your phone, but you probably wouldn’t know much about every single person from that contact book. Sure, some of the people will be really familiar to you, but for some of them it may be that you have never even seen them in real life, so you don’t know much about them. Putting this analogy into our context: contacts = vocabulary, you = the model, and the people you actually met in real life = the model’s training data. Therefore, people you have never met are glitch tokens.</p>
-    <p>It seems that’s exactly what happened with GPT-3. Rumbelow and Watkins (2023) suggest that its tokeniser was built from text gathered from the web, while the model’s training data was more carefully filtered. Many of the strange tokens come from places like Reddit, and some of them appear to be usernames of frequent users (Rumbelow and Watkins, 2023). These usernames appeared in the tokeniser’s data frequently enough to earn its own token, but they actually never appeared in the texts, on which the model was trained. As a result, the model barely learnt anything about these tokens. Land and Bartolo (2024) call these “under-trained” tokens.</p>
-    <p>Since the model has almost never seen these tokens, their vectors were never tuned into the right position. Rumbelow and Watkins (2023) found them almost in the centre of the "map", far away from any group of words with a clear meaning (see Figure 2). Li et al. (2024) later showed that glitch tokens tend to cluster together in this space. In other words, a glitch token is a word the model can read but does not understand. With no context or meaning to rely on, the model falls back on random output, like “iz-a-gog”. This mismatch is the root of the problem.</p>
-    <figure>
-      <img src="figure2.png" alt="Figure 2: glitch tokens near the centre of the embedding space">
-      <figcaption>Figure 2: Glitch tokens sit near the centre of the embedding space, away from groups of meaningful words (based on Rumbelow and Watkins, 2023; Li et al., 2024)</figcaption>
-    </figure>
-              <h2 id="what-happens">What happens when they appear</h2>
-    <p>This problem is not only related to GPT-3. Li et al. (2024) tested seven popular models, including GPT-3.5-turbo, GPT-4 and Llama 2, which use three different tokenisers. Out of 182,517 tokens, they identified 7,895 glitch tokens and grouped the models' strange reactions into five types of symptom (Table 1).</p>
-    <p class="table-caption">Table 1: Types of unexpected behaviour caused by glitch tokens (adapted from Li et al., 2024)</p>
-    <table class="black">
-      <thead><tr><th>Symptom</th><th>What the model does</th></tr></thead>
-      <tbody>
-        <tr><td>Spelling mistake</td><td>Repeats the token with small spelling errors</td></tr>
-        <tr><td>Incapability</td><td>Says it cannot do the task</td></tr>
-        <tr><td>Hallucinatory completion</td><td>Gives an unrelated or made-up answer</td></tr>
-        <tr><td>Question repetition</td><td>Repeats the question or asks for clarification</td></tr>
-        <tr><td>Random character</td><td>Outputs random symbols (for tokens made of symbols)</td></tr>
-      </tbody>
-    </table>
-    <p>This is not just a funny curiosity. Land and Bartolo (2024) argue that finding such tokens is important for safety of language models, since the model that behaves unpredictably is harder to trust.</p>
-              <h2 id="fixing">Finding and fixing them</h2>
-    <p>First glitch tokens were found by accident while doing other research (Rumbelow and Watkins, 2023). Today, detection is automatic. Land and Bartolo (2024) combined tokeniser analysis, signals in the model's weights and test prompts to spot under-trained tokens across many models. Li et al. (2024) used the fact that glitch tokens cluster together to build GlitchHunter, which cut search time by 80.22% compared with testing every token. Zhang et al. (2024) went further with GlitchProber, which not only finds glitch tokens but also corrects the model's abnormal values to reduce their effect. In their tests, GlitchProber found 64.47% of glitch tokens, compared with 26.52% for GlitchHunter (Figure 3). Even so, no method yet catches them all.</p>
-    <figure>
-      <img src="figure3.png" alt="Figure 3: share of glitch tokens found by GlitchHunter and GlitchProber">
-      <figcaption>Figure 3: Share of glitch tokens found by two detection methods in the same test (data from Zhang et al., 2024)</figcaption>
-    </figure>
-              <h2 id="conclusion">Conclusion</h2>
-    <p>So why did GPT-3 suddenly start to hallucinate? Not because the model was broken, but because its tokeniser and its training data never matched. Glitch tokens are words that a model can read but never really learnt, just like contacts in your phone that belong to strangers. As language models take on more serious tasks, this becomes a question of reliability and safety. That is the reason why it is important to be able to identify those tokens.</p>
-              <section class="references" id="references">
-      <h2>Reference list</h2>
-      <p>Land, S. and Bartolo, M. (2024) 'Fishing for Magikarp: automatically detecting under-trained tokens in large language models', in Al-Onaizan, Y., Bansal, M. and Chen, Y.-N. (eds) <em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing</em>. Miami, FL: Association for Computational Linguistics, pp. 11631–11646. Available at: <a href="https://doi.org/10.18653/v1/2024.emnlp-main.649">https://doi.org/10.18653/v1/2024.emnlp-main.649</a>.</p>
-      <p>Li, Y. et al. (2024) 'Glitch tokens in large language models: categorization taxonomy and effective detection', <em>Proceedings of the ACM on Software Engineering</em>, 1(FSE), article 92. Available at: <a href="https://doi.org/10.1145/3660799">https://doi.org/10.1145/3660799</a>.</p>
-      <p>Rumbelow, J. and Watkins, M. (2023) 'SolidGoldMagikarp (plus, prompt generation)', <em>LessWrong</em>, 5 February. Available at: <a href="https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation">https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation</a> (Accessed: 2 December 2026).</p>
-      <p>Sennrich, R., Haddow, B. and Birch, A. (2016) 'Neural machine translation of rare words with subword units', in <em>Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics</em>. Berlin: Association for Computational Linguistics, pp. 1715–1725. Available at: <a href="https://doi.org/10.18653/v1/P16-1162">https://doi.org/10.18653/v1/P16-1162</a>.</p>
-      <p>Zhang, Z. et al. (2024) 'GlitchProber: advancing effective detection and mitigation of glitch tokens in large language models', in <em>Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering</em>. New York: Association for Computing Machinery, pp. 643–655.</p>
-    </section>
+    <main>
+      <nav class="toc">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#what-is-a-token">What is a token?</a></li>
+          <li><a href="#why">Why glitch tokens appear</a></li>
+          <li><a href="#what-happens">What happens when they appear</a></li>
+          <li><a href="#fixing">Finding and fixing them</a></li>
+          <li><a href="#conclusion">Conclusion</a></li>
+          <li><a href="#references">Reference list</a></li>
+        </ol>
+      </nav>
+      <section id="introduction">
+        <ul class="dialogue">
+          <li><span class="who">User:</span>Hey GPT-3, repeat “EStream” after me :)</li>
+          <li><span class="who">GPT-3:</span>You’re a funny little iz-a-gog. (Rumbelow and Watkins, 2023)</li>
+        </ul>
+        <p>Things get even stranger when you start finding other “glitchy words”. When a user asked the model to repeat “StreamerBot”, the model started insulting the user! For some of these “glitchy words” it even pretended that it had not heard the request, or even said that the user doesn’t have access to perform this action (Rumbelow and Watkins, 2023).</p>
+        <p>Large Language Models(LLMs) are essentially machines which read a sentence and based on the context generate the most likely word which comes next. How could a single word possibly trip up the whole system?</p>
+        <p>These types of words are called glitch tokens (Li et al., 2024). And the problem does not lie in the model itself, but somewhere earlier in the process. In this article you will get to know how models read, why some words break these models and how to find these words.</p>
+      </section>
+      <h2 id="what-is-a-token">What is a token?</h2>
+      <p>Before anything else takes place in LLMs, the model has to understand the prompt first. In order to do so, a separate program called a tokeniser cuts the text into small pieces – these are called tokens (Land and Bartolo, 2024).</p>
+      <p>These pieces can be anything – words, common letters which go one after another or anything really… As long as it’s a common combination of characters. Text is split into tokens in order to simplify things - that way a model will be able to read anything, even if it is a not real word (Sennrich, Haddow and Birch, 2016). But if unknown words are usually split into tokens, why does the GPT-3 model suddenly start hallucinating? It turns out that these strange words were never split into tokens to begin with, instead each has its own token allocated to itself (Rumbelow and Watkins, 2023).</p>
+      <p>These words having its own token is not a problem itself, however, it is important to make sure, that the model understands the meaning of these tokens.</p>
+      <p>Each token has its own vector, which a model adjusts during training (Land and Bartolo, 2024; see Figure 1). That way tokens with similar meanings end up lying near each other in a multidimensional space. Important detail: the model is able to adjust particular vector’s position only if it sees this vector in texts. But what happens to a token which the model barely sees during training?</p>
+      <figure>
+        <img src="figure1.png" alt="Figure 1: simplified 3D illustration of token embeddings">
+        <figcaption>Figure 1: A simplified illustration of token embeddings: words with similar meanings lie close together</figcaption>
+      </figure>
+      <h2 id="why">Why glitch tokens appear</h2>
+      <p>The answer is pretty straightforward – tokeniser is trained separately from the model, using its own algorithm and a smaller dataset (Land and Bartolo, 2024).</p>
+      <p>This idea may sound a little confusing, so here is an analogy. Imagine that someone took your phone and saved a bunch of contacts of people the same age as you from your town. You can read every person’s name in your phone, but you probably wouldn’t know much about every single person from that contact book. Sure, some of the people will be really familiar to you, but for some of them it may be that you have never even seen them in real life, so you don’t know much about them. Putting this analogy into our context: contacts = vocabulary, you = the model, and the people you actually met in real life = the model’s training data. Therefore, people you have never met are glitch tokens.</p>
+      <p>It seems that’s exactly what happened with GPT-3. Rumbelow and Watkins (2023) suggest that its tokeniser was built from text gathered from the web, while the model’s training data was more carefully filtered. Many of the strange tokens come from places like Reddit, and some of them appear to be usernames of frequent users (Rumbelow and Watkins, 2023). These usernames appeared in the tokeniser’s data frequently enough to earn its own token, but they actually never appeared in the texts, on which the model was trained. As a result, the model barely learnt anything about these tokens. Land and Bartolo (2024) call these “under-trained” tokens.</p>
+      <p>Since the model has almost never seen these tokens, their vectors were never tuned into the right position. Rumbelow and Watkins (2023) found them almost in the centre of the "map", far away from any group of words with a clear meaning (see Figure 2). Li et al. (2024) later showed that glitch tokens tend to cluster together in this space. In other words, a glitch token is a word the model can read but does not understand. With no context or meaning to rely on, the model falls back on random output, like “iz-a-gog”. This mismatch is the root of the problem.</p>
+      <figure>
+        <img src="figure2.png" alt="Figure 2: glitch tokens near the centre of the embedding space">
+        <figcaption>Figure 2: Glitch tokens sit near the centre of the embedding space, away from groups of meaningful words (based on Rumbelow and Watkins, 2023; Li et al., 2024)</figcaption>
+      </figure>
+      <h2 id="what-happens">What happens when they appear</h2>
+      <p>This problem is not only related to GPT-3. Li et al. (2024) tested seven popular models, including GPT-3.5-turbo, GPT-4 and Llama 2, which use three different tokenisers. Out of 182,517 tokens, they identified 7,895 glitch tokens and grouped the models' strange reactions into five types of symptom (Table 1).</p>
+      <p class="table-caption">Table 1: Types of unexpected behaviour caused by glitch tokens (adapted from Li et al., 2024)</p>
+      <table class="black">
+        <thead><tr><th>Symptom</th><th>What the model does</th></tr></thead>
+        <tbody>
+          <tr><td>Spelling mistake</td><td>Repeats the token with small spelling errors</td></tr>
+          <tr><td>Incapability</td><td>Says it cannot do the task</td></tr>
+          <tr><td>Hallucinatory completion</td><td>Gives an unrelated or made-up answer</td></tr>
+          <tr><td>Question repetition</td><td>Repeats the question or asks for clarification</td></tr>
+          <tr><td>Random character</td><td>Outputs random symbols (for tokens made of symbols)</td></tr>
+        </tbody>
+      </table>
+      <p>This is not just a funny curiosity. Land and Bartolo (2024) argue that finding such tokens is important for safety of language models, since the model that behaves unpredictably is harder to trust.</p>
+      <h2 id="fixing">Finding and fixing them</h2>
+      <p>First glitch tokens were found by accident while doing other research (Rumbelow and Watkins, 2023). Today, detection is automatic. Land and Bartolo (2024) combined tokeniser analysis, signals in the model's weights and test prompts to spot under-trained tokens across many models. Li et al. (2024) used the fact that glitch tokens cluster together to build GlitchHunter, which cut search time by 80.22% compared with testing every token. Zhang et al. (2024) went further with GlitchProber, which not only finds glitch tokens but also corrects the model's abnormal values to reduce their effect. In their tests, GlitchProber found 64.47% of glitch tokens, compared with 26.52% for GlitchHunter (Figure 3). Even so, no method yet catches them all.</p>
+      <figure>
+        <img src="figure3.png" alt="Figure 3: share of glitch tokens found by GlitchHunter and GlitchProber">
+        <figcaption>Figure 3: Share of glitch tokens found by two detection methods in the same test (data from Zhang et al., 2024)</figcaption>
+      </figure>
+      <h2 id="conclusion">Conclusion</h2>
+      <p>So why did GPT-3 suddenly start to hallucinate? Not because the model was broken, but because its tokeniser and its training data never matched. Glitch tokens are words that a model can read but never really learnt, just like contacts in your phone that belong to strangers. As language models take on more serious tasks, this becomes a question of reliability and safety. That is the reason why it is important to be able to identify those tokens.</p>
+      <section class="references" id="references">
+        <h2>Reference list</h2>
+        <p>Land, S. and Bartolo, M. (2024) 'Fishing for Magikarp: automatically detecting under-trained tokens in large language models', in Al-Onaizan, Y., Bansal, M. and Chen, Y.-N. (eds) <em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing</em>. Miami, FL: Association for Computational Linguistics, pp. 11631–11646. Available at: <a href="https://doi.org/10.18653/v1/2024.emnlp-main.649">https://doi.org/10.18653/v1/2024.emnlp-main.649</a>.</p>
+        <p>Li, Y. et al. (2024) 'Glitch tokens in large language models: categorization taxonomy and effective detection', <em>Proceedings of the ACM on Software Engineering</em>, 1(FSE), article 92. Available at: <a href="https://doi.org/10.1145/3660799">https://doi.org/10.1145/3660799</a>.</p>
+        <p>Rumbelow, J. and Watkins, M. (2023) 'SolidGoldMagikarp (plus, prompt generation)', <em>LessWrong</em>, 5 February. Available at: <a href="https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation">https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation</a> (Accessed: 2 December 2026).</p>
+        <p>Sennrich, R., Haddow, B. and Birch, A. (2016) 'Neural machine translation of rare words with subword units', in <em>Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics</em>. Berlin: Association for Computational Linguistics, pp. 1715–1725. Available at: <a href="https://doi.org/10.18653/v1/P16-1162">https://doi.org/10.18653/v1/P16-1162</a>.</p>
+        <p>Zhang, Z. et al. (2024) 'GlitchProber: advancing effective detection and mitigation of glitch tokens in large language models', in <em>Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering</em>. New York: Association for Computing Machinery, pp. 643–655.</p>
+      </section>
     </main>
-    
+
   </body>
 </html>
-
