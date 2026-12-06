@@ -88,6 +88,15 @@
       <img src="figure1.png" alt="Figure 1: simplified 3D illustration of token embeddings">
       <figcaption>Figure 1: A simplified illustration of token embeddings: words with similar meanings lie close together</figcaption>
     </figure>
+              <h2 id="why">Why glitch tokens appear</h2>
+    <p>The answer is pretty straightforward – tokeniser is trained separately from the model, using its own algorithm and a smaller dataset (Land and Bartolo, 2024).</p>
+    <p>This idea may sound a little confusing, so here is an analogy. Imagine that someone took your phone and saved a bunch of contacts of people the same age as you from your town. You can read every person’s name in your phone, but you probably wouldn’t know much about every single person from that contact book. Sure, some of the people will be really familiar to you, but for some of them it may be that you have never even seen them in real life, so you don’t know much about them. Putting this analogy into our context: contacts = vocabulary, you = the model, and the people you actually met in real life = the model’s training data. Therefore, people you have never met are glitch tokens.</p>
+    <p>It seems that’s exactly what happened with GPT-3. Rumbelow and Watkins (2023) suggest that its tokeniser was built from text gathered from the web, while the model’s training data was more carefully filtered. Many of the strange tokens come from places like Reddit, and some of them appear to be usernames of frequent users (Rumbelow and Watkins, 2023). These usernames appeared in the tokeniser’s data frequently enough to earn its own token, but they actually never appeared in the texts, on which the model was trained. As a result, the model barely learnt anything about these tokens. Land and Bartolo (2024) call these “under-trained” tokens.</p>
+    <p>Since the model has almost never seen these tokens, their vectors were never tuned into the right position. Rumbelow and Watkins (2023) found them almost in the centre of the "map", far away from any group of words with a clear meaning (see Figure 2). Li et al. (2024) later showed that glitch tokens tend to cluster together in this space. In other words, a glitch token is a word the model can read but does not understand. With no context or meaning to rely on, the model falls back on random output, like “iz-a-gog”. This mismatch is the root of the problem.</p>
+    <figure>
+      <img src="figure2.png" alt="Figure 2: glitch tokens near the centre of the embedding space">
+      <figcaption>Figure 2: Glitch tokens sit near the centre of the embedding space, away from groups of meaningful words (based on Rumbelow and Watkins, 2023; Li et al., 2024)</figcaption>
+    </figure>
     </main>
     
   </body>
